@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: rentreceipt
+      POSTGRES_USER: rentreceipt
+      POSTGRES_PASSWORD: rentreceipt
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # leads survive restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rentreceipt -d rentreceipt"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/rentreceipt
+      DB_USER: rentreceipt
+      DB_PASSWORD: rentreceipt
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:3000}
+    ports:
+      - "8080:8080"
+
+  # Optional local AI (opt-in): docker compose --profile local-ai up -d
+  # Then download the model once: docker compose exec ollama ollama pull qwen3.5:4b
+  ollama:
+    image: ollama/ollama
+    profiles: ["local-ai"]
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "8192"   # agreement text (~3k tokens) + answer
+      OLLAMA_KEEP_ALIVE: "30m"        # keep the model loaded between uploads
+    volumes:
+      - ollama:/root/.ollama          # downloaded models survive restarts
+    ports:
+      - "11434:11434"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:
+  ollama:
