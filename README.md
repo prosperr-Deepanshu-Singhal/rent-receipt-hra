@@ -4,6 +4,18 @@ A free web app for salaried renters: correct rent receipts as one PDF, the HRA e
 
 Stack: **React + Vite + TypeScript**, **Spring Boot 3 (Java 21)**, **PostgreSQL 16**, **Ollama** running a local **Qwen3.5-4B** model (agreement extraction only, optional). Gemini can be used instead by changing `.env`.
 
+## Documentation
+
+| | |
+| --- | --- |
+| [System design](docs/system-design.md) | Goals, architecture, decisions, trade-offs |
+| [Low-level design](docs/lld.md) | Packages, classes, request lifecycle, security |
+| [Sequence diagrams](docs/sequence-diagrams.md) | Every flow, step by step |
+| [Full flowchart](docs/flowchart.md) | All paths, including errors and optional steps |
+| [Database](docs/database.md) | Tables, relations, migrations |
+| [API](docs/api.md) | Endpoints with examples |
+| [Excalidraw diagrams](docs/README.md#diagrams-excalidraw) | Architecture, layers, user flow, ER (open at excalidraw.com) |
+
 ## Run it
 
 ### Option A: everything in Docker (easiest)
